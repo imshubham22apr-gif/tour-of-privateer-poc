@@ -2,27 +2,85 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Path A: Run Plugins with the CLI — Tour of Privateer</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 780px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
-    nav a { margin-right: 1rem; }
-    pre { background: #f4f4f6; padding: 0.8rem; border-radius: 4px; overflow-x: auto; }
-  </style>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <nav>
-    <a href="index.html">Home</a>
-    <a href="path-a-cli.html">Path A: Run Plugins (CLI)</a>
-    <a href="path-b-sdk.html">Path B: Build Plugins (SDK)</a>
-  </nav>
-  <h1>Path A: Run Plugins with the CLI</h1>
-  <h2>1. Build pinned pvtr</h2>
-  <pre>cd pvtr &amp;&amp; go build -o pvtr.exe .</pre>
-  <h2>2. Config format (targets vs services)</h2>
-  <p>Current <code>pvtr</code> uses <code>targets</code> in <code>config.yml</code>. Older <code>plugin-example</code> templates used <code>services</code>.</p>
-  <h2>3. Run locally without tokens</h2>
-  <pre>./pvtr.exe list
-./pvtr.exe run --config config.yml</pre>
-  <p><strong>Check your understanding:</strong> Where are evaluation results written? Under the configured <code>output-dir</code> as YAML/JSON.</p>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header>
+    <nav aria-label="Tour navigation">
+      <a href="index.html">Overview</a>
+      <a href="path-a-cli.html" aria-current="page">Path A: Run Plugins (CLI)</a>
+      <a href="path-b-sdk.html">Path B: Build Plugins (SDK)</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <h1>Path A: Run a Plugin with the CLI</h1>
+    <p><span class="badge">Step 1 of 2</span> <span class="badge">Local Fixture</span></p>
+    <p><strong>Goal:</strong> Build the pinned <code>pvtr</code> binary, install a deterministic local plugin (<code>local-demo</code>), run it against <code>sample-config.yml</code>, and interpret the result file and exit code.</p>
+
+    <section id="step-1">
+      <h2>1. Bootstrap and Build Pinned <code>pvtr</code></h2>
+      <p><strong>Why this matters:</strong> Building from the pinned commit into <code>.cache/</code> keeps your working tree clean and ensures you are running the exact CLI version tested by this tour. <span class="badge">Network required on first run</span></p>
+      <p><strong>Working directory:</strong> Repository root (<code>tour-of-privateer-poc</code>)</p>
+      <pre><code>New-Item -ItemType Directory -Force -Path .cache\bin | Out-Null
+git clone --quiet https://github.com/privateerproj/pvtr.git .cache\pvtr
+git -C .cache\pvtr checkout --quiet 8c9a1ffb0da30ee5715700f370bcb845bc0463b8
+Push-Location .cache\pvtr
+go build -o ..\bin\pvtr.exe .
+Pop-Location</code></pre>
+      <p><strong>Expected output:</strong> <code>.cache\bin\pvtr.exe</code> is created with exit code <code>0</code>.</p>
+      <div class="callout warn">
+        <strong>Common mistake:</strong> Running <code>go build</code> when <code>go</code> is not on <code>PATH</code>. Verify with <code>go version</code> first.
+      </div>
+    </section>
+
+    <section id="step-2">
+      <h2>2. Understand the Sample Config &amp; Catalog</h2>
+      <p><strong>Why this matters:</strong> <code>pvtr</code> reads <code>targets</code> from <code>sample-config.yml</code> (older templates used <code>services</code>). Each target names the plugin and passes configuration such as <code>outcome: pass</code>.</p>
+      <pre><code>targets:
+  local-demo:
+    - name: local-demo
+      config:
+        outcome: pass</code></pre>
+      <p><strong>Check yourself:</strong> What happens if <code>sample-config.yml</code> uses <code>services:</code> instead of <code>targets:</code>? <code>pvtr run</code> will not find any configured targets.</p>
+    </section>
+
+    <section id="step-3">
+      <h2>3. Install and List the Local Demo Plugin</h2>
+      <p><strong>Why this matters:</strong> Because no plugin is preinstalled and we do not use <code>grc.store</code>, you install a locally built binary with <code>pvtr install --local</code>. (In <a href="path-b-sdk.html">Path B</a>, you will generate and build this exact binary from source.)</p>
+      <p><strong>Working directory:</strong> Repository root</p>
+      <pre><code>.\.cache\bin\pvtr.exe install --local .\path\to\local-demo.exe
+.\.cache\bin\pvtr.exe list --installed</code></pre>
+      <p><strong>Expected output:</strong> <code>list --installed</code> shows <code>local/local-demo</code>.</p>
+    </section>
+
+    <section id="step-4">
+      <h2>4. Run the Plugin &amp; Read the Result File</h2>
+      <p><strong>Why this matters:</strong> <code>pvtr run</code> executes the plugin, writes structured results under <code>--write-directory</code>, and returns a machine-readable exit code.</p>
+      <p><strong>Working directory:</strong> Repository root</p>
+      <pre><code>.\.cache\bin\pvtr.exe run --config .\sample-config.yml --write-directory .\.cache\output --output json</code></pre>
+      <p><strong>Expected output:</strong> Exit code <code>0</code> and a JSON result file at <code>.cache\output\local-demo\local-demo.json</code>.</p>
+      <table>
+        <thead>
+          <tr><th>Suite Result</th><th>CLI Exit Code</th><th>Meaning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Passed</td><td><code>0</code></td><td>All applicable controls passed</td></tr>
+          <tr><td>Failed / Needs Review / Unknown</td><td><code>1</code></td><td>Assessment did not pass</td></tr>
+          <tr><td>Loader error or step panic</td><td><code>3</code></td><td>Plugin execution failed</td></tr>
+          <tr><td>Missing plugin or bad config</td><td><code>4</code></td><td>CLI/configuration setup error</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Check yourself:</strong> Where are evaluation results written? Under <code>.cache\output\&lt;target&gt;\&lt;target&gt;.json</code> (target names are lowercased by <code>pvtr</code>).</p>
+    </section>
+
+    <nav class="pager" aria-label="Page navigation">
+      <a href="index.html">&larr; Back to Overview</a>
+      <a href="path-b-sdk.html">Next: Path B — Build Plugins (SDK) &rarr;</a>
+    </nav>
+  </main>
 </body>
 </html>

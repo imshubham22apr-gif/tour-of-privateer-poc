@@ -2,24 +2,63 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Tour of Privateer — OpenSSF 2027 POC</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 780px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
-    nav a { margin-right: 1rem; }
-    code, pre { background: #f4f4f6; padding: 0.2rem 0.4rem; border-radius: 4px; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tour of Privateer — Local POC</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <h1>Tour of Privateer</h1>
-  <nav>
-    <a href="index.html">Home</a>
-    <a href="path-a-cli.html">Path A: Run Plugins (CLI)</a>
-    <a href="path-b-sdk.html">Path B: Build Plugins (SDK)</a>
-  </nav>
-  <p>Welcome to the interactive Tour of Privateer. Complete the two sequential paths locally without any <code>grc.store</code> or GitHub tokens:</p>
-  <ol>
-    <li><a href="path-a-cli.html">Path A — Run plugins with the CLI</a>: build pinned <code>pvtr</code>, validate a <code>targets</code> config, and inspect passing/failing results.</li>
-    <li><a href="path-b-sdk.html">Path B — Build plugins with the SDK</a>: generate a plugin from a Gemara catalog, implement a deterministic assessment step, test, build, and run locally.</li>
-  </ol>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header>
+    <nav aria-label="Tour navigation">
+      <a href="index.html" aria-current="page">Overview</a>
+      <a href="path-a-cli.html">Path A: Run Plugins (CLI)</a>
+      <a href="path-b-sdk.html">Path B: Build Plugins (SDK)</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <h1>Tour of Privateer</h1>
+    <p><span class="badge">Static HTML Tour</span> <span class="badge">No grc.store Token Required</span></p>
+    <p>This static tutorial guides you through Privateer in two sequential paths on your own machine. You will run a local plugin with the <code>pvtr</code> CLI, then generate, modify, test, and run a plugin with <code>privateer-sdk</code>.</p>
+
+    <section id="prerequisites">
+      <h2>Prerequisites &amp; Network Boundary</h2>
+      <ul>
+        <li><strong>Git</strong> (tested with <code>2.51.0</code>)</li>
+        <li><strong>Go</strong> (<code>1.27.4</code> or compatible toolchain per pinned <code>pvtr/go.mod</code>)</li>
+        <li><strong>PowerShell</strong> (Windows PowerShell 5.1+ or PowerShell 7+)</li>
+        <li><strong>Network</strong>: Used only during bootstrap to clone the three pinned public repositories into <code>.cache/</code> and download Go module dependencies. No <code>grc.store</code> account or token is used.</li>
+      </ul>
+    </section>
+
+    <section id="paths">
+      <h2>Two Sequential Learning Paths</h2>
+      <ol>
+        <li>
+          <strong><a href="path-a-cli.html">Path A — Run a plugin with the CLI</a></strong>:
+          Bootstrap pinned <code>pvtr</code>, build and install the deterministic <code>local-demo</code> plugin, run it against <code>sample-config.yml</code>, and read the output file and exit code.
+        </li>
+        <li>
+          <strong><a href="path-b-sdk.html">Path B — Build a plugin with privateer-sdk</a></strong>:
+          Start from <code>sample-catalog.yaml</code>, generate a plugin from pinned templates, edit one deterministic assessment step, run unit tests, and verify both passing and failing runs.
+        </li>
+      </ol>
+    </section>
+
+    <section id="pins">
+      <h2>Pinned Upstream Baselines</h2>
+      <p>All commands in this tour target exact commits recorded in <code>pinned-sources.json</code>:</p>
+      <ul>
+        <li><a href="https://github.com/privateerproj/pvtr/tree/8c9a1ffb0da30ee5715700f370bcb845bc0463b8">privateerproj/pvtr</a> (<code>8c9a1ff</code>)</li>
+        <li><a href="https://github.com/privateerproj/privateer-sdk/tree/f497995fc7b59cc7f8c305da1e3794f9c2105c8d">privateerproj/privateer-sdk</a> (<code>f497995</code>)</li>
+        <li><a href="https://github.com/privateerproj/plugin-generator-templates/tree/2a07f2b244bee827223ab5b9024f27e614790e25">privateerproj/plugin-generator-templates</a> (<code>2a07f2b</code>)</li>
+      </ul>
+    </section>
+
+    <nav class="pager" aria-label="Page navigation">
+      <span></span>
+      <a href="path-a-cli.html">Start Path A: Run Plugins (CLI) &rarr;</a>
+    </nav>
+  </main>
 </body>
 </html>

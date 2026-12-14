@@ -1,0 +1,18 @@
+{
+  "poc": "tour-of-privateer-poc",
+  "description": "Pinned upstream source repositories for Tour of Privateer.",
+  "sources": {
+    "pvtr": {
+      "repository": "https://github.com/privateerproj/pvtr.git",
+      "commit": "8c9a1ffb0da30ee5715700f370bcb845bc0463b8"
+    },
+    "privateer-sdk": {
+      "repository": "https://github.com/privateerproj/privateer-sdk.git",
+      "commit": "f497995fc7b59cc7f8c305da1e3794f9c2105c8d"
+    },
+    "plugin-generator-templates": {
+      "repository": "https://github.com/privateerproj/plugin-generator-templates.git",
+      "commit": "2a07f2b244bee827223ab5b9024f27e614790e25"
+    }
+  }
+}

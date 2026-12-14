@@ -1,0 +1,5 @@
+targets:
+  local-demo:
+    - name: local-demo
+      config:
+        outcome: fail

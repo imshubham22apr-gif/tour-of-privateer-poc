@@ -2,26 +2,78 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Path B: Build Plugins with the SDK — Tour of Privateer</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 780px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
-    nav a { margin-right: 1rem; }
-    pre { background: #f4f4f6; padding: 0.8rem; border-radius: 4px; overflow-x: auto; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Path B: Build Plugins with privateer-sdk — Tour of Privateer</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <nav>
-    <a href="index.html">Home</a>
-    <a href="path-a-cli.html">Path A: Run Plugins (CLI)</a>
-    <a href="path-b-sdk.html">Path B: Build Plugins (SDK)</a>
-  </nav>
-  <h1>Path B: Build Plugins with the SDK</h1>
-  <h2>1. Generate from a Gemara ControlCatalog</h2>
-  <pre>./pvtr.exe generate-plugin -p sample-catalog.yaml --service-name my-service --organization my-org --output-dir ./my-plugin</pre>
-  <h2>2. Implement &amp; Test</h2>
-  <p>Implement one deterministic assessment step in <code>pluginkit</code>, then run:</p>
-  <pre>cd my-plugin &amp;&amp; go test -count=1 ./...</pre>
-  <h2>3. Optional: Publishing (Not run in POC)</h2>
-  <p>Publishing to <code>grc.store</code> requires maintainer credentials and release signing; omitted from this local POC.</p>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header>
+    <nav aria-label="Tour navigation">
+      <a href="index.html">Overview</a>
+      <a href="path-a-cli.html">Path A: Run Plugins (CLI)</a>
+      <a href="path-b-sdk.html" aria-current="page">Path B: Build Plugins (SDK)</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <h1>Path B: Build a Plugin with <code>privateer-sdk</code></h1>
+    <p><span class="badge">Step 2 of 2</span> <span class="badge">Plugin Authoring</span></p>
+    <p><strong>Goal:</strong> Generate a plugin from <code>sample-catalog.yaml</code> using pinned templates, implement one deterministic assessment step, run unit tests, and run both passing and failing configs via <code>pvtr</code>.</p>
+
+    <section id="step-1">
+      <h2>1. Generate the Plugin from a Gemara Control Catalog</h2>
+      <p><strong>Why this matters:</strong> <code>pvtr generate-plugin</code> scaffolds a Go module from a Gemara <code>ControlCatalog</code>. Using <code>--local-templates</code> pins the exact template commit instead of cloning <code>main</code>. <span class="badge">Network required for go get / go mod tidy</span></p>
+      <p><strong>Working directory:</strong> Repository root</p>
+      <pre><code>git clone --quiet https://github.com/privateerproj/plugin-generator-templates.git .cache\plugin-generator-templates
+git -C .cache\plugin-generator-templates checkout --quiet 2a07f2b244bee827223ab5b9024f27e614790e25
+.\.cache\bin\pvtr.exe generate-plugin -p .\sample-catalog.yaml -n local-demo -g local --local-templates .\.cache\plugin-generator-templates -o .\.cache\generated-plugin</code></pre>
+      <p><strong>Expected output:</strong> Generated plugin source in <code>.cache\generated-plugin\</code> with exit code <code>0</code>.</p>
+      <div class="callout warn">
+        <strong>Common mistake:</strong> <code>generate-plugin</code> exits with code <code>3</code> if <code>go</code> is missing, network is offline during <code>go mod tidy</code>, or the catalog fails Gemara parsing.
+      </div>
+    </section>
+
+    <section id="step-2">
+      <h2>2. Locate Key Generated Files</h2>
+      <p><strong>Why this matters:</strong> Understanding the generated layout shows where to plug in data collection and assessment logic:</p>
+      <ul>
+        <li><code>data/data_collection.go</code> — loads target configuration and external data.</li>
+        <li><code>evaluation_plans/reusable_steps/steps.go</code> — individual assessment step functions.</li>
+        <li><code>evaluation_plans/</code> — wires catalog requirements to reusable steps.</li>
+        <li><code>main.go</code> / <code>cmd/</code> — plugin entrypoint and metadata.</li>
+      </ul>
+    </section>
+
+    <section id="step-3">
+      <h2>3. Implement One Deterministic Step &amp; Run Unit Tests</h2>
+      <p><strong>Why this matters:</strong> A deterministic step reads <code>outcome</code> from config (<code>pass</code>, <code>fail</code>, <code>review</code>, or <code>unknown</code>) without touching the host machine, making it safe and repeatable.</p>
+      <p><strong>Working directory:</strong> <code>.cache\generated-plugin</code></p>
+      <pre><code>go test -count=1 ./...
+go build -o ..\bin\local-demo.exe .</code></pre>
+      <p><strong>Expected output:</strong> All unit tests pass (exit code <code>0</code>) and <code>.cache\bin\local-demo.exe</code> is built.</p>
+    </section>
+
+    <section id="step-4">
+      <h2>4. Install Locally &amp; Compare Passing vs. Failing Runs</h2>
+      <p><strong>Why this matters:</strong> Installing your newly built binary connects Path B back to Path A's CLI workflow.</p>
+      <p><strong>Working directory:</strong> Repository root</p>
+      <pre><code>.\.cache\bin\pvtr.exe install --local .\.cache\bin\local-demo.exe
+.\.cache\bin\pvtr.exe run --config .\sample-config.yml --write-directory .\.cache\output --output json
+.\.cache\bin\pvtr.exe run --config .\sample-config-fail.yml --write-directory .\.cache\output --output json</code></pre>
+      <p><strong>Expected output:</strong> <code>sample-config.yml</code> exits <code>0</code> (Passed); <code>sample-config-fail.yml</code> exits <code>1</code> (Failed).</p>
+      <p><strong>Check yourself:</strong> Why did <code>sample-config-fail.yml</code> exit <code>1</code> instead of <code>3</code> or <code>4</code>? Because the plugin ran cleanly and reported a failed control assessment (<code>1</code>), not a crash (<code>3</code>) or setup error (<code>4</code>).</p>
+    </section>
+
+    <section id="publishing">
+      <h2>5. Optional: Publishing (Out of Scope)</h2>
+      <p><span class="badge">Not run in this POC</span> Publishing a production plugin to <code>grc.store</code> requires maintainer credentials, release signing, and a public repository. Those steps are intentionally omitted from this local tour.</p>
+    </section>
+
+    <nav class="pager" aria-label="Page navigation">
+      <a href="path-a-cli.html">&larr; Back to Path A: Run Plugins (CLI)</a>
+      <a href="index.html">Return to Overview</a>
+    </nav>
+  </main>
 </body>
 </html>

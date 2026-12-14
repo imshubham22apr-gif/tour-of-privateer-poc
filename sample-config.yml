@@ -1,5 +1,5 @@
 targets:
-  my-service:
+  local-demo:
     - name: local-demo
       config:
-        example: true
+        outcome: pass
