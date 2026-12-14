@@ -1,5 +1,10 @@
 targets:
   local-demo:
-    - name: local-demo
-      config:
-        outcome: pass
+    plugin: local/local-demo.exe
+    policy:
+      catalogs:
+        - sample-privateer-controls
+      applicability:
+        - local-demo
+    vars:
+      outcome: pass
