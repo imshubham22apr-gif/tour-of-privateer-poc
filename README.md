@@ -1,4 +1,4 @@
-# POC 3 — Tour of Privateer
+# Tour of Privateer
 
 ## Purpose
 Lightweight, token-free static Tour of Privateer with two sequential learning paths:
