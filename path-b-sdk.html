@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Path B: Build Plugins with the SDK — Tour of Privateer</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 780px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+    nav a { margin-right: 1rem; }
+    pre { background: #f4f4f6; padding: 0.8rem; border-radius: 4px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="path-a-cli.html">Path A: Run Plugins (CLI)</a>
+    <a href="path-b-sdk.html">Path B: Build Plugins (SDK)</a>
+  </nav>
+  <h1>Path B: Build Plugins with the SDK</h1>
+  <h2>1. Generate from a Gemara ControlCatalog</h2>
+  <pre>./pvtr.exe generate-plugin -p sample-catalog.yaml --service-name my-service --organization my-org --output-dir ./my-plugin</pre>
+  <h2>2. Implement &amp; Test</h2>
+  <p>Implement one deterministic assessment step in <code>pluginkit</code>, then run:</p>
+  <pre>cd my-plugin &amp;&amp; go test -count=1 ./...</pre>
+  <h2>3. Optional: Publishing (Not run in POC)</h2>
+  <p>Publishing to <code>grc.store</code> requires maintainer credentials and release signing; omitted from this local POC.</p>
+</body>
+</html>

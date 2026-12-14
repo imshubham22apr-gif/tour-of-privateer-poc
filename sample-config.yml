@@ -1,0 +1,5 @@
+targets:
+  my-service:
+    - name: local-demo
+      config:
+        example: true

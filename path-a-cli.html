@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Path A: Run Plugins with the CLI — Tour of Privateer</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 780px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+    nav a { margin-right: 1rem; }
+    pre { background: #f4f4f6; padding: 0.8rem; border-radius: 4px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="path-a-cli.html">Path A: Run Plugins (CLI)</a>
+    <a href="path-b-sdk.html">Path B: Build Plugins (SDK)</a>
+  </nav>
+  <h1>Path A: Run Plugins with the CLI</h1>
+  <h2>1. Build pinned pvtr</h2>
+  <pre>cd pvtr &amp;&amp; go build -o pvtr.exe .</pre>
+  <h2>2. Config format (targets vs services)</h2>
+  <p>Current <code>pvtr</code> uses <code>targets</code> in <code>config.yml</code>. Older <code>plugin-example</code> templates used <code>services</code>.</p>
+  <h2>3. Run locally without tokens</h2>
+  <pre>./pvtr.exe list
+./pvtr.exe run --config config.yml</pre>
+  <p><strong>Check your understanding:</strong> Where are evaluation results written? Under the configured <code>output-dir</code> as YAML/JSON.</p>
+</body>
+</html>

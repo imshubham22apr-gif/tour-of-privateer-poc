@@ -1,0 +1,25 @@
+title: Sample Privateer Control Catalog
+metadata:
+  id: sample-privateer-controls
+  type: ControlCatalog
+  gemara-version: 1.5.0
+  description: Minimal control catalog for Tour of Privateer Path B.
+  version: 0.1.0
+  author:
+    id: imshubham22apr-gif
+    name: Aashish Pandit
+    type: Human
+groups:
+  - id: SAMPLE-GRP
+    title: Sample Controls
+    description: Minimal sample group.
+controls:
+  - id: SAMPLE-CTL-1
+    title: Sample Deterministic Check
+    group: SAMPLE-GRP
+    objective: Verify a deterministic local check runs without tokens.
+    assessment-requirements:
+      - id: SAMPLE-CTL-1.1
+        text: Return a deterministic pass/fail result.
+        applicability:
+          - local-demo
