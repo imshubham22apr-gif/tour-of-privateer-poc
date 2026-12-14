@@ -36,7 +36,7 @@ flowchart LR
 ## 4. Prerequisites & Verified Versions
 - **OS**: Windows (tested on Windows 11, PowerShell 5.1)
 - **Git**: `2.51.0.windows.1`
-- **Go**: `1.27.4` (required by pinned `pvtr/go.mod`; **not** preinstalled in the current test environment, so Stage 2/3 Go runs require installing Go on `PATH`)
+- **Go**: `1.27.4 windows/amd64` (verified with `.\verify-tour.ps1 -RunTourDemo`)
 - **Pinned upstream refs**:
   - `privateerproj/pvtr`: `8c9a1ffb0da30ee5715700f370bcb845bc0463b8`
   - `privateerproj/privateer-sdk`: `f497995fc7b59cc7f8c305da1e3794f9c2105c8d`
@@ -99,7 +99,7 @@ cd tour-of-privateer-poc
 
 ## 13. Known Limitations
 - External newcomer usability testing has not been conducted; no usability metrics are claimed.
-- Go `1.27.4` was not installed in this environment, so Stage 2 (`-RunTourDemo`) and Stage 3 (`-RunUpstreamE2E`) were not executed live here.
+- Live verification on Windows (`go1.27.4 windows/amd64`): `.\verify-tour.ps1 -RunTourDemo` passed (exit `0`, generated `.cache\output\local-demo\local-demo.json`); `.\verify-tour.ps1 -RunUpstreamUnit` reported the known Windows-specific `TestDoctorCheckWriteDirectory/exists` failure (exit `1`); `.\verify-tour.ps1 -RunUpstreamE2E` failed upstream on Windows with `Error loading catalog: no contents found in directory: data\catalogs` (exit `1`).
 
 ## 14. Pinning & Verification Date
 - Verified static content and pinned clones on **2026-12-14**.
